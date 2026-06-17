@@ -118,6 +118,17 @@ const EXTENSION_MAP = {
     '.igs', '.brep', '.3mf', '.amf',
   ],
 
+  // ── HDRI / environment & lighting maps ────────────────────
+  'HDRI / Environment Maps': [
+    '.hdr', '.exr',
+  ],
+
+  // ── Game/3D texture files (by extension alone — content is
+  //    already baked into the format, no pixel reading needed) ──
+  'Textures': [
+    '.tga', '.dds', '.ktx', '.ktx2', '.basis',
+  ],
+
   // ── Figma ─────────────────────────────────────────────────
   'Figma': [
     '.fig',
@@ -334,6 +345,8 @@ async function organizeFiles(sourceFolder, destFolder, options = {}) {
     dryRun = false,
     recursive = false,
     smartImages = false,
+    smartAudio = false,
+    smartDocuments = false,
     detectDuplicates = false,
     moveDuplicatesToReview = false,
   } = options;
@@ -371,8 +384,8 @@ async function organizeFiles(sourceFolder, destFolder, options = {}) {
 
   for (const file of files) {
     try {
-      // ── Smart image sub-classification (Screenshots / Memes / Scans) ──
-      const category = await resolveCategory(file, smartImages);
+      // ── Smart content sub-classification (images / audio / documents) ──
+      const category = await resolveCategory(file, { smartImages, smartAudio, smartDocuments });
       const isExtraDuplicate = duplicateExtraPaths.has(path.resolve(file.path));
 
       let targetDir;

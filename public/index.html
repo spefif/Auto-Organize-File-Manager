@@ -3,194 +3,283 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Auto Organize File Manager</title>
+  <title>Organize</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header>
-    <h1>Auto Organize File Manager</h1>
-    <p>Sort photos &amp; documents into folders · Play any video format</p>
-  </header>
+  <div class="app-shell">
 
-  <nav class="tabs">
-    <button class="tab active" data-tab="organize">Organize Files</button>
-    <button class="tab" data-tab="player">Media Player</button>
-  </nav>
-
-  <main>
-    <!-- Organize Panel -->
-    <section id="organize-panel" class="panel active">
-      <div class="card">
-        <h2>Folder Setup</h2>
-        <div class="form-row">
-          <label for="source-folder">Source folder (messy files)</label>
-          <input type="text" id="source-folder" placeholder="C:\Users\You\Downloads">
-        </div>
-        <div class="form-row">
-          <label for="dest-folder">Destination folder (organized)</label>
-          <input type="text" id="dest-folder" placeholder="C:\Users\You\Organized">
-        </div>
-        <div class="options">
-          <label><input type="checkbox" id="by-date"> Organize by date (Year/Month)</label>
-          <label><input type="checkbox" id="recursive"> Include subfolders</label>
-          <label><input type="checkbox" id="dry-run"> Preview only (don't move)</label>
-          <label><input type="checkbox" id="smart-images"> Smart image sort (Screenshots / Memes / Scans)</label>
-          <label><input type="checkbox" id="detect-duplicates"> Detect duplicate files</label>
-        </div>
-        <div class="sub-options hidden" id="dup-review-row">
-          <label><input type="checkbox" id="move-duplicates"> Move extra copies to "Duplicates (Review)" folder</label>
-        </div>
-        <div class="actions">
-          <button id="btn-scan" class="btn secondary">Scan</button>
-          <button id="btn-organize" class="btn primary">Organize Now</button>
-          <button id="btn-watch" class="btn accent">Auto-Watch</button>
-          <button id="btn-stop-watch" class="btn danger" disabled>Stop Watch</button>
-        </div>
-        <p id="watch-status" class="status-text"></p>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+        </svg>
+        <span class="brand-name">Organize</span>
       </div>
 
-      <div class="card">
-        <h2>Preview</h2>
-        <div id="scan-summary" class="summary"></div>
-        <div id="scan-results" class="results-table"></div>
-      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-tab="organize">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+          <span>Sort Files</span>
+        </button>
+        <button class="nav-item" data-tab="player">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+          <span>Media Player</span>
+        </button>
+      </nav>
 
-      <div class="card hidden" id="duplicates-card">
-        <h2>Duplicate Files</h2>
-        <div id="duplicates-results"></div>
-      </div>
-
-      <div class="card">
-        <h2>Organize Results</h2>
-        <div id="organize-results"></div>
-      </div>
-    </section>
-
-    <!-- Media Player Panel -->
-    <section id="player-panel" class="panel">
-      <div class="card player-layout">
-
-        <!-- Sidebar: library -->
-        <div class="player-sidebar">
-          <h2>Media Library</h2>
-          <div class="form-row">
-            <label for="media-folder">Media folder</label>
-            <input type="text" id="media-folder" placeholder="C:\Users\You\Videos">
-          </div>
-          <button id="btn-load-media" class="btn primary full-width">Load Media</button>
-          <ul id="media-list" class="media-list"></ul>
+      <div class="sidebar-footer">
+        <div class="status-pill" id="header-status">
+          <span class="status-dot" id="header-status-dot"></span>
+          <span id="header-status-text">Auto-sort off</span>
         </div>
+      </div>
+    </aside>
 
-        <!-- Main: video + custom controls -->
-        <div class="player-main">
+    <!-- WORKSPACE -->
+    <main class="workspace">
 
-          <!-- Video element — NO native controls -->
-          <div class="video-wrapper" id="video-wrapper">
-            <video id="video-player" preload="metadata" crossorigin="anonymous"></video>
+      <!-- Organize Panel -->
+      <section id="organize-panel" class="panel active">
+        <div class="workspace-grid">
 
-            <!-- Overlay shown when nothing is loaded -->
-            <div id="player-placeholder" class="player-placeholder">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
-              <span>Select a file to play</span>
-            </div>
+          <!-- CONTROLS COLUMN -->
+          <div class="controls-col">
 
-            <!-- Centre play/pause big click target -->
-            <div id="click-overlay" class="click-overlay"></div>
+            <div class="card">
+              <h2>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+                Folders
+              </h2>
 
-            <!-- Buffering spinner -->
-            <div id="buffering" class="buffering hidden">
-              <div class="spinner"></div>
-            </div>
-          </div>
-
-          <!-- Now playing title -->
-          <div id="now-playing" class="now-playing"></div>
-
-          <!-- ── CUSTOM CONTROLS ── -->
-          <div class="player-controls" id="player-controls">
-
-            <!-- Progress / seek bar -->
-            <div class="progress-row">
-              <span id="time-current" class="time-label">0:00</span>
-              <div class="seek-bar" id="seek-bar">
-                <div class="seek-buffered" id="seek-buffered"></div>
-                <div class="seek-fill"     id="seek-fill"></div>
-                <div class="seek-thumb"    id="seek-thumb"></div>
-              </div>
-              <span id="time-total" class="time-label">0:00</span>
-            </div>
-
-            <!-- Button row -->
-            <div class="controls-row">
-
-              <!-- Left cluster -->
-              <div class="ctrl-group">
-                <button class="ctrl-btn" id="btn-prev"    title="Previous (←)">
-                  <svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
-                </button>
-                <button class="ctrl-btn" id="btn-skip-back" title="Skip back 10s">
-                  <svg viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg>
-                  <span class="skip-label">10</span>
-                </button>
-                <button class="ctrl-btn ctrl-play" id="btn-play-pause" title="Play / Pause (Space)">
-                  <!-- Play icon -->
-                  <svg id="icon-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                  <!-- Pause icon (hidden by default) -->
-                  <svg id="icon-pause" viewBox="0 0 24 24" class="hidden"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-                </button>
-                <button class="ctrl-btn" id="btn-skip-fwd" title="Skip forward 10s">
-                  <svg viewBox="0 0 24 24"><path d="M13 17l5-5-5-5"/><path d="M6 17l5-5-5-5"/></svg>
-                  <span class="skip-label">10</span>
-                </button>
-                <button class="ctrl-btn" id="btn-next" title="Next (→)">
-                  <svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-                </button>
-              </div>
-
-              <!-- Right cluster -->
-              <div class="ctrl-group ctrl-right">
-
-                <!-- Volume -->
-                <div class="volume-group">
-                  <button class="ctrl-btn" id="btn-mute" title="Mute (M)">
-                    <svg id="icon-vol-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                    <svg id="icon-vol-off" viewBox="0 0 24 24" class="hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              <div class="form-row">
+                <label for="source-folder">Folder to sort</label>
+                <div class="input-group">
+                  <input type="text" id="source-folder" placeholder="C:\Users\You\Downloads">
+                  <button type="button" class="browse-btn" data-target="source-folder" title="Browse for a folder">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
                   </button>
-                  <div class="volume-bar" id="volume-bar">
-                    <div class="volume-fill" id="volume-fill"></div>
-                    <div class="volume-thumb" id="volume-thumb"></div>
-                  </div>
                 </div>
+              </div>
 
-                <!-- Speed -->
-                <div class="speed-group">
-                  <button class="ctrl-btn speed-btn" id="btn-speed" title="Playback speed">1×</button>
-                  <div class="speed-menu hidden" id="speed-menu">
-                    <button data-speed="0.25">0.25×</button>
-                    <button data-speed="0.5">0.5×</button>
-                    <button data-speed="0.75">0.75×</button>
-                    <button data-speed="1" class="active">1×</button>
-                    <button data-speed="1.25">1.25×</button>
-                    <button data-speed="1.5">1.5×</button>
-                    <button data-speed="2">2×</button>
-                  </div>
+              <div class="form-row">
+                <label for="dest-folder">Put sorted files in</label>
+                <div class="input-group">
+                  <input type="text" id="dest-folder" placeholder="C:\Users\You\Organized">
+                  <button type="button" class="browse-btn" data-target="dest-folder" title="Browse for a folder">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+                  </button>
                 </div>
+              </div>
+            </div>
 
-                <!-- Fullscreen -->
-                <button class="ctrl-btn" id="btn-fullscreen" title="Fullscreen (F)">
-                  <svg id="icon-fs-enter" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                  <svg id="icon-fs-exit" viewBox="0 0 24 24" class="hidden"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="10" y1="14" x2="3" y2="21"/><line x1="21" y1="3" x2="14" y2="10"/></svg>
+            <div class="card">
+              <h2>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                Sorting Options
+              </h2>
+
+              <div class="options">
+                <label><input type="checkbox" id="by-date"> Sort into year &amp; month folders</label>
+                <label><input type="checkbox" id="recursive"> Include subfolders</label>
+                <label><input type="checkbox" id="dry-run"> Preview only — don't move anything</label>
+              </div>
+
+              <div class="options-group">
+                <span class="options-label">Smart sorting</span>
+                <div class="options">
+                  <label><input type="checkbox" id="smart-images"> Sort images by content (textures, renders, sketches &amp; more)</label>
+                  <label><input type="checkbox" id="smart-audio"> Split music from voice memos &amp; recordings</label>
+                  <label><input type="checkbox" id="smart-documents"> Split scanned docs &amp; sort invoices/resumes/contracts</label>
+                  <label><input type="checkbox" id="detect-duplicates"> Find duplicate files</label>
+                </div>
+                <div class="sub-options hidden" id="dup-review-row">
+                  <label><input type="checkbox" id="move-duplicates"> Move extra copies to a review folder</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="btn-scan" class="btn secondary">Preview Folder</button>
+              <button id="btn-organize" class="btn primary">Sort Files</button>
+              <button id="btn-watch" class="btn accent">Start Auto-Sort</button>
+              <button id="btn-stop-watch" class="btn danger" disabled>Stop Auto-Sort</button>
+            </div>
+            <p id="watch-status" class="status-text"></p>
+          </div>
+
+          <!-- RESULTS COLUMN -->
+          <div class="results-col">
+
+            <div class="card">
+              <h2>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                What's Inside
+              </h2>
+              <div id="scan-summary" class="summary"></div>
+              <div id="scan-results" class="results-table">
+                <p class="empty">Pick a folder and click "Preview Folder" to see what's inside.</p>
+              </div>
+            </div>
+
+            <div class="card hidden" id="duplicates-card">
+              <h2>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Possible Duplicates
+              </h2>
+              <div id="duplicates-results"></div>
+            </div>
+
+            <div class="card">
+              <h2>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Results
+              </h2>
+              <div id="organize-results">
+                <p class="empty">Click "Sort Files" to organize — results will appear here.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Media Player Panel -->
+      <section id="player-panel" class="panel">
+        <div class="card player-layout">
+
+          <!-- Sidebar: library -->
+          <div class="player-sidebar">
+            <h2>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 8h5M2 16h5M17 8h5M17 16h5"/></svg>
+              Your Media
+            </h2>
+            <div class="form-row">
+              <label for="media-folder">Folder with videos &amp; music</label>
+              <div class="input-group">
+                <input type="text" id="media-folder" placeholder="C:\Users\You\Videos">
+                <button type="button" class="browse-btn" data-target="media-folder" title="Browse for a folder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
                 </button>
+              </div>
+            </div>
+            <button id="btn-load-media" class="btn primary full-width">Find Media</button>
+            <ul id="media-list" class="media-list"></ul>
+          </div>
 
-              </div><!-- .ctrl-right -->
-            </div><!-- .controls-row -->
-          </div><!-- .player-controls -->
+          <!-- Main: video + custom controls -->
+          <div class="player-main">
 
-          <p id="codec-hint" class="hint"></p>
-        </div><!-- .player-main -->
-      </div><!-- .card -->
-    </section>
-  </main>
+            <!-- Video element — NO native controls -->
+            <div class="video-wrapper" id="video-wrapper">
+              <video id="video-player" preload="metadata" crossorigin="anonymous"></video>
+
+              <!-- Overlay shown when nothing is loaded -->
+              <div id="player-placeholder" class="player-placeholder">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+                <span>Select a file to play</span>
+              </div>
+
+              <!-- Centre play/pause big click target -->
+              <div id="click-overlay" class="click-overlay"></div>
+
+              <!-- Buffering spinner -->
+              <div id="buffering" class="buffering hidden">
+                <div class="spinner"></div>
+              </div>
+            </div>
+
+            <!-- Now playing title -->
+            <div id="now-playing" class="now-playing"></div>
+
+            <!-- ── CUSTOM CONTROLS ── -->
+            <div class="player-controls" id="player-controls">
+
+              <!-- Progress / seek bar -->
+              <div class="progress-row">
+                <span id="time-current" class="time-label">0:00</span>
+                <div class="seek-bar" id="seek-bar">
+                  <div class="seek-buffered" id="seek-buffered"></div>
+                  <div class="seek-fill"     id="seek-fill"></div>
+                  <div class="seek-thumb"    id="seek-thumb"></div>
+                </div>
+                <span id="time-total" class="time-label">0:00</span>
+              </div>
+
+              <!-- Button row -->
+              <div class="controls-row">
+
+                <!-- Left cluster -->
+                <div class="ctrl-group">
+                  <button class="ctrl-btn" id="btn-prev"    title="Previous (←)">
+                    <svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+                  </button>
+                  <button class="ctrl-btn" id="btn-skip-back" title="Skip back 10s">
+                    <svg viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg>
+                    <span class="skip-label">10</span>
+                  </button>
+                  <button class="ctrl-btn ctrl-play" id="btn-play-pause" title="Play / Pause (Space)">
+                    <!-- Play icon -->
+                    <svg id="icon-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <!-- Pause icon (hidden by default) -->
+                    <svg id="icon-pause" viewBox="0 0 24 24" class="hidden"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                  </button>
+                  <button class="ctrl-btn" id="btn-skip-fwd" title="Skip forward 10s">
+                    <svg viewBox="0 0 24 24"><path d="M13 17l5-5-5-5"/><path d="M6 17l5-5-5-5"/></svg>
+                    <span class="skip-label">10</span>
+                  </button>
+                  <button class="ctrl-btn" id="btn-next" title="Next (→)">
+                    <svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                  </button>
+                </div>
+
+                <!-- Right cluster -->
+                <div class="ctrl-group ctrl-right">
+
+                  <!-- Volume -->
+                  <div class="volume-group">
+                    <button class="ctrl-btn" id="btn-mute" title="Mute (M)">
+                      <svg id="icon-vol-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                      <svg id="icon-vol-off" viewBox="0 0 24 24" class="hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                    </button>
+                    <div class="volume-bar" id="volume-bar">
+                      <div class="volume-fill" id="volume-fill"></div>
+                      <div class="volume-thumb" id="volume-thumb"></div>
+                    </div>
+                  </div>
+
+                  <!-- Speed -->
+                  <div class="speed-group">
+                    <button class="ctrl-btn speed-btn" id="btn-speed" title="Playback speed">1×</button>
+                    <div class="speed-menu hidden" id="speed-menu">
+                      <button data-speed="0.25">0.25×</button>
+                      <button data-speed="0.5">0.5×</button>
+                      <button data-speed="0.75">0.75×</button>
+                      <button data-speed="1" class="active">1×</button>
+                      <button data-speed="1.25">1.25×</button>
+                      <button data-speed="1.5">1.5×</button>
+                      <button data-speed="2">2×</button>
+                    </div>
+                  </div>
+
+                  <!-- Fullscreen -->
+                  <button class="ctrl-btn" id="btn-fullscreen" title="Fullscreen (F)">
+                    <svg id="icon-fs-enter" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                    <svg id="icon-fs-exit" viewBox="0 0 24 24" class="hidden"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="10" y1="14" x2="3" y2="21"/><line x1="21" y1="3" x2="14" y2="10"/></svg>
+                  </button>
+
+                </div><!-- .ctrl-right -->
+              </div><!-- .controls-row -->
+            </div><!-- .player-controls -->
+
+            <p id="codec-hint" class="hint"></p>
+          </div><!-- .player-main -->
+        </div><!-- .card -->
+      </section>
+
+    </main>
+  </div>
 
   <div id="toast" class="toast hidden"></div>
   <script src="/app.js"></script>

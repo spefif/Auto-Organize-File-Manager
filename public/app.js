@@ -23,34 +23,53 @@ function catClass(category) {
     Photos: 'cat-photos', Videos: 'cat-videos', Audio: 'cat-audio',
     Documents: 'cat-documents', Archives: 'cat-archives', Other: 'cat-other',
     Screenshots: 'cat-screenshots', Memes: 'cat-memes', 'Scanned Documents': 'cat-scanned',
+    Renders: 'cat-renders', 'Normal Maps': 'cat-normalmaps', 'Icons & UI Assets': 'cat-icons',
+    Textures: 'cat-textures', 'Line Art & Sketches': 'cat-lineart', 'Drawings & Illustrations': 'cat-drawings',
+    Music: 'cat-music', 'Voice Memos & Recordings': 'cat-voicememos',
+    Invoices: 'cat-invoices', Resumes: 'cat-resumes', Contracts: 'cat-contracts',
+    'HDRI / Environment Maps': 'cat-hdri',
   };
   return map[category] || 'cat-other';
 }
 
-function iconSvg(name) {
-  const icons = {
-    Photos: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v12H4V7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 13.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-    Videos: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><polygon points="10,8 16,12 10,16" fill="currentColor"/></svg>',
-    Audio: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><path d="M9 8v8a3 3 0 1 0 3-3V8h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    Documents: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><path d="M6 3h9l5 5v13H6V3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><polyline points="15 3 15 8 20 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
-    Archives: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><path d="M4 7h16v10H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 11h16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
-    Other: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4v8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 8l8 4 8-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
-    Screenshots: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 16v4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
-    Memes: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 11h.01M15 11h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 16c1.5 1.5 4.5 1.5 6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-    'Scanned Documents': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><path d="M6 3h12v18H6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 7h6M9 11h6M9 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  };
-  return icons[name] || icons.Other;
-}
+// Inline SVG icon set (stroke-based, currentColor) — replaces emoji so
+// icons render consistently across every platform/font.
+const ICONS = {
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>',
+  film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 8h5M2 16h5M17 8h5M17 16h5"/></svg>',
+  music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  fileText: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>',
+  archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><line x1="10" y1="12" x2="14" y2="12"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+  monitor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+  smile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>',
+  scan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>',
+  cpu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>',
+  compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+  layout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  droplet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>',
+  dollar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  fileCheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+};
 
 function catIcon(category) {
-  return iconSvg(category);
-}
-
-function getMediaIcon(isVideo) {
-  if (isVideo) {
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><polygon points="10,8 16,12 10,16" fill="currentColor"/></svg>';
-  }
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><path d="M9 8v8a3 3 0 1 0 3-3V8h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const map = {
+    Photos: 'image', Videos: 'film', Audio: 'music',
+    Documents: 'fileText', Archives: 'archive', Other: 'box',
+    Screenshots: 'monitor', Memes: 'smile', 'Scanned Documents': 'scan',
+    Renders: 'cpu', 'Normal Maps': 'compass', 'Icons & UI Assets': 'layout',
+    Textures: 'grid', 'Line Art & Sketches': 'pencil', 'Drawings & Illustrations': 'droplet',
+    Music: 'music', 'Voice Memos & Recordings': 'mic',
+    Invoices: 'dollar', Resumes: 'user', Contracts: 'fileCheck',
+    'HDRI / Environment Maps': 'globe',
+  };
+  const name = map[category] || 'box';
+  return `<span class="cat-icon">${ICONS[name]}</span>`;
 }
 
 async function api(endpoint, body = null) {
@@ -63,13 +82,38 @@ async function api(endpoint, body = null) {
   return data;
 }
 
-/* ===== TABS ===== */
-document.querySelectorAll('.tab').forEach(tab => {
+/* ===== SIDEBAR NAV ===== */
+document.querySelectorAll('.nav-item').forEach(tab => {
   tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     tab.classList.add('active');
     $(`${tab.dataset.tab}-panel`).classList.add('active');
+  });
+});
+
+/* ===== BROWSE BUTTONS (Electron desktop app only) ===== */
+document.querySelectorAll('.browse-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const target = $(btn.dataset.target);
+
+    if (!window.organizeAPI?.pickFolder) {
+      toast('Browse needs the desktop app — copy the folder path from File Explorer and paste it here.');
+      return;
+    }
+
+    const folder = await window.organizeAPI.pickFolder();
+    if (!folder) return; // user cancelled
+
+    target.value = folder;
+
+    // If picking the "sort" folder and the destination is empty,
+    // suggest a sibling "Organized" folder so non-coders don't
+    // have to type a path themselves.
+    if (target.id === 'source-folder' && !$('dest-folder').value.trim()) {
+      const sep = folder.includes('\\') ? '\\' : '/';
+      $('dest-folder').value = folder.replace(/[\\/]+$/, '') + sep + 'Organized';
+    }
   });
 });
 
@@ -95,12 +139,12 @@ function renderSummary(files) {
   for (const [cat, count] of Object.entries(counts)) {
     const badge = document.createElement('span');
     badge.className = 'summary-badge';
-    badge.innerHTML = `${catIcon(cat)} ${cat} <span>${count}</span>`;
+    badge.innerHTML = `${catIcon(cat)}${cat} <span class="count">${count}</span>`;
     el.appendChild(badge);
   }
   const total = document.createElement('span');
   total.className = 'summary-badge';
-  total.innerHTML = `Total <span>${files.length}</span>`;
+  total.innerHTML = `Total <span class="count">${files.length}</span>`;
   el.appendChild(total);
 }
 
@@ -235,13 +279,15 @@ $('btn-scan').addEventListener('click', async () => {
 
   const recursive = $('recursive').checked;
   const smartImages = $('smart-images').checked;
+  const smartAudio = $('smart-audio').checked;
+  const smartDocuments = $('smart-documents').checked;
   const detectDup = $('detect-duplicates').checked;
 
   try {
     $('btn-scan').disabled = true;
     $('btn-scan').textContent = 'Scanning…';
 
-    const data = await api('/api/scan', { folder, recursive, smartImages });
+    const data = await api('/api/scan', { folder, recursive, smartImages, smartAudio, smartDocuments });
     scannedFiles = data.files;
     renderSummary(data.files);
     renderScanTable(data.files);
@@ -258,7 +304,7 @@ $('btn-scan').addEventListener('click', async () => {
     toast(err.message, 'error');
   } finally {
     $('btn-scan').disabled = false;
-    $('btn-scan').textContent = 'Scan';
+    $('btn-scan').textContent = 'Preview Folder';
   }
 });
 
@@ -270,13 +316,15 @@ $('btn-organize').addEventListener('click', async () => {
   const dryRun = $('dry-run').checked;
   try {
     $('btn-organize').disabled = true;
-    $('btn-organize').textContent = dryRun ? 'Previewing…' : 'Organizing…';
+    $('btn-organize').textContent = dryRun ? 'Previewing…' : 'Sorting…';
     const results = await api('/api/organize', {
       source, destination,
       byDate: $('by-date').checked,
       dryRun,
       recursive: $('recursive').checked,
       smartImages: $('smart-images').checked,
+      smartAudio: $('smart-audio').checked,
+      smartDocuments: $('smart-documents').checked,
       detectDuplicates: $('detect-duplicates').checked,
       moveDuplicatesToReview: $('move-duplicates').checked,
     });
@@ -294,7 +342,7 @@ $('btn-organize').addEventListener('click', async () => {
     toast(err.message, 'error');
   } finally {
     $('btn-organize').disabled = false;
-    $('btn-organize').textContent = 'Organize Now';
+    $('btn-organize').textContent = 'Sort Files';
   }
 });
 
@@ -311,6 +359,9 @@ async function syncWatchButtons() {
   $('watch-status').textContent = watchActive
     ? `Watching: ${$('source-folder').value || '…'}`
     : '';
+
+  $('header-status-dot').classList.toggle('on', watchActive);
+  $('header-status-text').textContent = watchActive ? 'Auto-sort on' : 'Auto-sort off';
 }
 
 $('btn-watch').addEventListener('click', async () => {
@@ -318,8 +369,14 @@ $('btn-watch').addEventListener('click', async () => {
   const destination = $('dest-folder').value.trim();
   if (!source || !destination) { toast('Enter both source and destination folders.', 'error'); return; }
   try {
-    await api('/api/watch/start', { source, destination, byDate: $('by-date').checked });
-    toast('Auto-watch started.', 'success');
+    await api('/api/watch/start', {
+      source, destination,
+      byDate: $('by-date').checked,
+      smartImages: $('smart-images').checked,
+      smartAudio: $('smart-audio').checked,
+      smartDocuments: $('smart-documents').checked,
+    });
+    toast('Auto-sort started.', 'success');
     syncWatchButtons();
   } catch (err) {
     toast(err.message, 'error');
@@ -329,7 +386,7 @@ $('btn-watch').addEventListener('click', async () => {
 $('btn-stop-watch').addEventListener('click', async () => {
   try {
     await api('/api/watch/stop');
-    toast('Auto-watch stopped.');
+    toast('Auto-sort stopped.');
     syncWatchButtons();
   } catch (err) {
     toast(err.message, 'error');
@@ -639,7 +696,7 @@ function buildMediaList(files) {
     const li = document.createElement('li');
     const isVideo = ['.mp4','.mkv','.avi','.mov','.webm','.m4v','.ogv',
                      '.flv','.wmv','.mpg','.mpeg','.ts','.m2ts'].includes(f.ext.toLowerCase());
-    li.innerHTML = `<span class="icon">${getMediaIcon(isVideo)}</span><span title="${f.path}">${f.name}</span>`;
+    li.innerHTML = `<span class="icon">${isVideo ? ICONS.film : ICONS.music}</span><span title="${f.path}">${f.name}</span>`;
     li.addEventListener('click', () => playMedia(i));
     list.appendChild(li);
   });
@@ -651,7 +708,7 @@ $('btn-load-media').addEventListener('click', async () => {
   if (!folder) { toast('Enter a media folder path.', 'error'); return; }
   try {
     $('btn-load-media').disabled = true;
-    $('btn-load-media').textContent = 'Loading…';
+    $('btn-load-media').textContent = 'Searching…';
     const data = await api('/api/media/list', { folder, recursive: true });
     mediaFiles = data.files;
     buildMediaList(data.files);
@@ -660,6 +717,6 @@ $('btn-load-media').addEventListener('click', async () => {
     toast(err.message, 'error');
   } finally {
     $('btn-load-media').disabled = false;
-    $('btn-load-media').textContent = 'Load Media';
+    $('btn-load-media').textContent = 'Find Media';
   }
 });

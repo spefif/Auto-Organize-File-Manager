@@ -25,7 +25,10 @@ app.get('/api/health', (_req, res) => {
 
 app.post('/api/scan', async (req, res) => {
   try {
-    const { folder, recursive = false, smartImages = false } = req.body;
+    const {
+      folder, recursive = false,
+      smartImages = false, smartAudio = false, smartDocuments = false,
+    } = req.body;
     const resolved = resolveSafePath(folder);
     const stat = fs.statSync(resolved);
     if (!stat.isDirectory()) {
@@ -33,9 +36,9 @@ app.post('/api/scan', async (req, res) => {
     }
     const files = scanFolder(resolved, recursive);
 
-    if (smartImages) {
+    if (smartImages || smartAudio || smartDocuments) {
       for (const file of files) {
-        file.category = await resolveCategory(file, true);
+        file.category = await resolveCategory(file, { smartImages, smartAudio, smartDocuments });
       }
     }
 
@@ -54,6 +57,8 @@ app.post('/api/organize', async (req, res) => {
       dryRun = false,
       recursive = false,
       smartImages = false,
+      smartAudio = false,
+      smartDocuments = false,
       detectDuplicates = false,
       moveDuplicatesToReview = false,
     } = req.body;
@@ -67,6 +72,8 @@ app.post('/api/organize', async (req, res) => {
       dryRun,
       recursive,
       smartImages,
+      smartAudio,
+      smartDocuments,
       detectDuplicates,
       moveDuplicatesToReview,
     });
@@ -92,13 +99,16 @@ app.post('/api/duplicates', async (req, res) => {
 
 app.post('/api/watch/start', (req, res) => {
   try {
-    const { source, destination, byDate = false, smartImages = false } = req.body;
+    const {
+      source, destination, byDate = false,
+      smartImages = false, smartAudio = false, smartDocuments = false,
+    } = req.body;
     if (!source || !destination) {
       return res.status(400).json({ error: 'source and destination are required' });
     }
     const src = resolveSafePath(source);
     const dest = resolveSafePath(destination);
-    const status = startWatcher(src, dest, { byDate, smartImages });
+    const status = startWatcher(src, dest, { byDate, smartImages, smartAudio, smartDocuments });
     res.json({ message: 'Watcher started', ...status });
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -172,6 +182,8 @@ app.get('/api/media/stream', (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Auto Organize File Manager running at http://localhost:${PORT}`);
 });
+
+module.exports = { app, server, PORT };

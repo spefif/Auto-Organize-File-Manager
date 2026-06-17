@@ -21,6 +21,8 @@ function startWatcher(sourceFolder, destFolder, options = {}) {
     organizeFiles(sourceFolder, destFolder, {
       byDate: options.byDate ?? false,
       smartImages: options.smartImages ?? false,
+      smartAudio: options.smartAudio ?? false,
+      smartDocuments: options.smartDocuments ?? false,
       recursive: false,
     }).catch((err) => {
       console.error('Watch organize error:', err.message);
